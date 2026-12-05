@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { relative } from 'node:path';
+import { join, relative } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { examplePath, inputPath, type Part } from './parser.ts';
 
@@ -13,10 +14,20 @@ const { values } = parseArgs({
     day: { type: 'string', short: 'd' },
     part: { type: 'string', short: 'p' },
     example: { type: 'boolean', short: 'e', default: false },
+    test: { type: 'boolean', short: 't', default: false },
   },
 });
 
-const usage = 'Usage: npm run solve -- --day <1-25> [--part <1|2>] [--example]';
+// --test: run the example tests for this day/part instead of solving
+if (values.test) {
+  const testArgs = [join(import.meta.dirname, '..', 'scripts', 'test.ts')];
+  if (values.day) testArgs.push('-d', values.day);
+  if (values.part) testArgs.push('-p', values.part);
+  const result = spawnSync(process.execPath, testArgs, { stdio: 'inherit' });
+  process.exit(result.status ?? 1);
+}
+
+const usage = 'Usage: npm run solve -- --day <1-25> [--part <1|2>] [--example] [--test]';
 const dayNum = Number(values.day);
 const partOk = values.part === undefined || values.part === '1' || values.part === '2';
 if (!values.day || !Number.isInteger(dayNum) || dayNum < 1 || dayNum > 25 || !partOk) {
