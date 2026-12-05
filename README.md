@@ -61,3 +61,7 @@ it('Part 1 example: obbvb = 16', (t) => {
   assert.equal(result, 16);
 });
 ```
+
+## Puzzle inputs
+
+`input.txt` and `puzzle.txt` are never pushed to GitHub. A pre-push hook in `.githooks/` refuses any push to GitHub that contains them. `npm install` turns it on (the `prepare` script runs `git config core.hooksPath .githooks`).

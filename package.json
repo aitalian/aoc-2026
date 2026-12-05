@@ -12,7 +12,8 @@
     "test": "node scripts/test.ts",
     "test:watch": "node --test --watch \"src/**/*.test.ts\"",
     "typecheck": "tsc",
-    "new": "node scripts/new-day.ts"
+    "new": "node scripts/new-day.ts",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
