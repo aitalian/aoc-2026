@@ -42,9 +42,12 @@ describe('Day 04', () => {
     assert.equal(part1(example), 16);
   });
 
-  // Part 2 unlocks after Part 1. Reads example2.txt if present, otherwise example1.txt.
-  // Change it.todo to it once it's unlocked.
-  it.todo('solves Part 2 example', () => {
-    assert.equal(part2(readExample(4, 2)), 0); // TODO: puzzle example answer
+  it('solves Part 2 example', () => {
+    const example = readExample(4,2);
+    const exampleOneLine = parseLines(example).join('');
+    const expectedLongBarcode = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+    // Expected to be a minimum cost of 16 instructions. e.g. 'rrovbrgogryybvro'
+    assert.equal(exampleOneLine, expectedLongBarcode);
+    assert.equal(part2(example), 16);
   });
 });

@@ -1,4 +1,4 @@
-import { parseLines } from '../../parser.ts';
+import { parseLines, readInput } from '../../parser.ts';
 
 const ALLOWED_COLOURS = ['r', 'o', 'y', 'g', 'b', 'v'];
 
@@ -77,5 +77,6 @@ export function part1(input: string): number {
 
 export function part2(input: string): number {
   const lines = parseLines(input);
-  return lines.length; // TODO once Part 2 unlocks
+  const barcode = lines.join('');
+  return part1(barcode);
 }
