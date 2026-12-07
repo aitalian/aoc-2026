@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readExample, parseLines } from '../../parser.ts';
-import { part1_replaySequences, part1, part2 } from './day05.ts';
+import { parseButtons, part1_replaySequences, part1, part2 } from './day05.ts';
 import { Clock } from './day05.ts';
 
 /**
@@ -19,17 +19,22 @@ import { Clock } from './day05.ts';
  */
 
 describe('Day 05', () => {
+  // Each line represents the button presses;
+  // split by spaces to get the sequence;
+  // split by square brackets [] to get individual button presses
+
+  // NOTE: The example input differs from the actual input format!
+  // Example input: multiple lines of button presses, and separated into two columns by a colon and a space.
+  // Example first column contains the answer which is the value of the clock, with second column consisting of the button press combinations to derive that value.
+  const example: string[] = parseLines(readExample(5, 1));
+  const buttonSequences = example.map(line => {
+    const row = line.split(': ')[1];
+    return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
+  }).join('\n');
+
   // Test the Clock handling with example input to ensure button presses are handled correctly.
   // This is unrelated to the solution, but tests that it is behaving as expected.
   it('solves Part 1 example: test handling button pressing correctly first', () => {
-    // NOTE: The example input differs from the actual input format!
-    // Example input: multiple lines of button presses, and separated into two columns by a colon and a space.
-    // Example first column contains the answer which is the value of the clock, with second column consisting of the button press combinations to derive that value.
-
-    // Each line represents the button presses;
-    // split by spaces to get the sequence;
-    // split by square brackets [] to get individual button presses
-    const example: string[] = parseLines(readExample(5, 1));
     const clock: Clock = new Clock(); // we will reuse a clock object for tests
 
     let sum: number = 0; // holds sum of all clock values
@@ -42,7 +47,7 @@ describe('Day 05', () => {
       if (row[1] == "(no buttons pushed)" || row[1] == "(no puttons pressed)") {
         row[1] = "";
       }
-      const buttonsPushed = row[1].match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];  // split on square brackets and remove surrounding brackets
+      const buttonsPushed = parseButtons(row[1]);  // split on square brackets and remove surrounding brackets
       for (const button of buttonsPushed) {
         clock.press(button);
       }
@@ -64,23 +69,30 @@ describe('Day 05', () => {
 
   // Part 1 solve testing. In our example, we will check that the part1 function correctly sums all unique clock values reached by pressing any three buttons in sequence.
   it('solves Part 1 example: validate the part1 solution against the example buttons', () => {
-    const example: string[] = parseLines(readExample(5, 1));
-    const buttonSequences = example.map(line => {
-      const row = line.split(': ')[1];
-      return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
-    }).join('\n');
     assert.equal(part1(buttonSequences), example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); // 4268
   });
 
+  // Part 2
   it('solves Part 2 screen cap: a press that overflows does not count', () => {
     const clock = new Clock(9999);
     clock.reset(9999);
     assert.equal(clock.press('*9'), 9999);
   });
 
-  // Part 2 unlocks after Part 1. Reads example2.txt if present, otherwise example1.txt.
-  // Change it.todo to it once it's unlocked.
-  it.todo('solves Part 2 example', () => {
-    assert.equal(part2(readExample(5, 2)), 0); // TODO: puzzle example answer
+  it('solves Part 2 screen cap: presses a sequence on a small screen', () => {
+    const clock = new Clock(99);
+    for (const button of parseButtons('[9] [*9]')) clock.press(button);
+    assert.equal(clock.getValue(), 81);
+    for (const button of parseButtons('[9] [*9] [*2]')) clock.press(button);
+    assert.equal(clock.getValue(), 81); // overflows, so stays on the last value
+  });
+
+  it('solves Part 2 small screen: worked out by hand', () => {
+    // Keypad [9] [*9], screen max 81: reach 0, 9, 81 (99 too big) = 90
+    assert.equal(part2('[9] [*9]', 81), 90);
+  });
+
+  it('solves Part 2 answer', () => {
+    assert.equal(part2(buttonSequences), 35332647); // Expected result derived manually from the example sequences
   });
 });

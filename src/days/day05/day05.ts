@@ -95,6 +95,10 @@ export class Clock {
 
 }
 
+export function parseButtons(input: string): string[] {
+  return input.trim().match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];
+}
+
 // This was used to replay the sequences of button presses for Part 1
 // But it is not the solution to part 1... so it's only used for testing.
 export function part1_replaySequences(input: string): number {
@@ -109,7 +113,7 @@ export function part1_replaySequences(input: string): number {
     if (line === "(no buttons pushed)" || line === "(no puttons pressed)") {
       continue;
     }
-    const buttonsPushed = line.match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];
+    const buttonsPushed = parseButtons(line);
     for (const button of buttonsPushed) {
       clock.press(button);
     }
@@ -123,7 +127,7 @@ export function part1_replaySequences(input: string): number {
 // The goal is to find all unique clock values that can be reached by pressing any three buttons in sequence.
 // Then sum all the unique clock values reached and return the sum.
 export function part1(input: string): number {
-  const buttons = input.trim().match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];
+  const buttons = parseButtons(input);
   const clock = new Clock();
   const reached = new Set<number>([0]); // 0 = no buttons pushed (yet)
 
@@ -142,7 +146,27 @@ export function part1(input: string): number {
   return sum;
 }
 
-export function part2(input: string): number {
-  const lines = parseLines(input);
-  return lines.length; // TODO once Part 2 unlocks
+// Part 2 - All combos of button presses that do not exceed the maxValue.
+// Sum all unique reachable values.
+export function part2(input: string, maxValue: number = 9999): number {
+  const buttons = parseButtons(input);
+  const clock = new Clock(maxValue);
+  const reached = new Set<number>([0]);
+  const toTry: number[] = [0];
+
+  while (toTry.length > 0) {
+    const start = toTry.pop()!;
+    for (const button of buttons) {
+      clock.reset(start);
+      const value = clock.press(button);
+      if (!reached.has(value)) {
+        reached.add(value);
+        toTry.push(value); // new number, so try every button from it later
+      }
+    }
+  }
+
+  let sum = 0;
+  for (const value of reached) sum += value;
+  return sum;
 }
