@@ -4,9 +4,12 @@ import { parseLines } from '../../parser.ts';
 export class Clock {
   private value: number = 0;
 
-  // Resets the clock to 0
-  reset() {
-    return this.value = 0;
+  // Resets the clock to 0 (or set value, max 4 digits)
+  reset(value: number = 0) {
+    if (value <= 9999) {
+      return this.value = value;
+    }
+    throw new Error(`Value exceeds maximum allowed: ${value}`);
   }
 
   constructor() {
