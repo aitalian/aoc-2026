@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readExample } from '../../parser.ts';
+import { readExample, parseLines } from '../../parser.ts';
 import { part1, part2 } from './day05.ts';
+import { Clock } from './day05.ts';
 
 /**
  * Day 05 - Fancy Microwave clock screen
@@ -18,8 +19,47 @@ import { part1, part2 } from './day05.ts';
  */
 
 describe('Day 05', () => {
-  it('solves Part 1 example', () => {
-    assert.equal(part1(readExample(5, 1)), 0); // TODO: puzzle example answer
+  // Test the Clock handling with example input to ensure button presses are handled correctly.
+  // This is unrelated to the solution, but tests that it is behaving as expected.
+  it('solves Part 1 example: test handling button pressing correctly first', () => {
+    // NOTE: The example input differs from the actual input format!
+    // Example input: multiple lines of button presses, and separated into two columns by a colon and a space.
+    // Example first column contains the answer which is the value of the clock, with second column consisting of the button press combinations to derive that value.
+
+    // Each line represents the button presses;
+    // split by spaces to get the sequence;
+    // split by square brackets [] to get individual button presses
+    const example: string[] = parseLines(readExample(5, 1));
+    const clock: Clock = new Clock(); // we will reuse a clock object for tests
+
+    let sum: number = 0; // holds sum of all clock values
+
+    for (const line of example) {
+      clock.reset(); // reset the clock for each new line of the example
+      const row = line.split(': ');
+      const expected = parseInt(row[0]);
+
+      if (row[1] == "(no buttons pushed)" || row[1] == "(no puttons pressed)") {
+        row[1] = "";
+      }
+      const buttonsPushed = row[1].match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];  // split on square brackets and remove surrounding brackets
+      for (const button of buttonsPushed) {
+        clock.press(button);
+      }
+      assert.equal(clock.getValue(), expected);
+      sum += clock.getValue(); // accumulate the sum of clock values
+    }
+    assert.equal(sum, example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); //4268
+
+    // now test the same using the part1 function
+    // be sure to not send the expected values column to part1, only the button sequences
+    // do not split up the "(no buttons pushed)" presses
+    // separate each button press by a space
+    const buttonSequences = example.map(line => {
+      const row = line.split(': ')[1];
+      return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
+    }).join('\n');
+    assert.equal(part1(buttonSequences), sum);
   });
 
   // Part 2 unlocks after Part 1. Reads example2.txt if present, otherwise example1.txt.
