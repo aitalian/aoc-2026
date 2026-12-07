@@ -20,7 +20,7 @@ export class Clock {
   }
 
   // Translate button presses
-  press(button: string, ...args: Array<number|string>) {
+  press(button: string, ...args: Array<number | string>) {
     // Use tests here since we are pattern matching vs. exact strings
     switch (true) {
       // A is not actually a button, A represents a number input from 0-9.
@@ -81,7 +81,9 @@ export class Clock {
 
 }
 
-export function part1(input: string): number {
+// This was used to replay the sequences of button presses for Part 1
+// But it is not the solution to part 1... so it's only used for testing.
+export function part1_replaySequences(input: string): number {
   // actual input file is different than the example file.
   // it does not contain the expected value column. It only contains the sequence of buttons, separated by a space.
   const lines = parseLines(input);
@@ -99,6 +101,30 @@ export function part1(input: string): number {
     }
     sum += clock.getValue();
   }
+  return sum;
+}
+
+// Part 1 - Brute force all combinations of three button presses and sum the unique clock values reached
+// Use the input file as the only possible button presses available for an Elf to reach
+// The goal is to find all unique clock values that can be reached by pressing any three buttons in sequence.
+// Then sum all the unique clock values reached and return the sum.
+export function part1(input: string): number {
+  const buttons = input.trim().match(/\[.*?\]|[^\s]+/g)?.map(s => s.replace(/^\[|\]$/g, '')) || [];
+  const clock = new Clock();
+  const reached = new Set<number>([0]); // 0 = no buttons pushed (yet)
+
+  for (const a of buttons) {
+    for (const b of buttons) {
+      for (const c of buttons) {
+        clock.reset();
+        reached.add(clock.press(a));
+        reached.add(clock.press(b));
+        reached.add(clock.press(c));
+      }
+    }
+  }
+  let sum = 0;
+  for (const value of reached) sum += value;
   return sum;
 }
 

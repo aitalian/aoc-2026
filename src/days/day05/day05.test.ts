@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readExample, parseLines } from '../../parser.ts';
-import { part1, part2 } from './day05.ts';
+import { part1_replaySequences, part1, part2 } from './day05.ts';
 import { Clock } from './day05.ts';
 
 /**
@@ -49,9 +49,9 @@ describe('Day 05', () => {
       assert.equal(clock.getValue(), expected);
       sum += clock.getValue(); // accumulate the sum of clock values
     }
-    assert.equal(sum, example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); //4268
+    assert.equal(sum, example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); // 4268
 
-    // now test the same using the part1 function
+    // now test the same using the part1_replaySequences function
     // be sure to not send the expected values column to part1, only the button sequences
     // do not split up the "(no buttons pushed)" presses
     // separate each button press by a space
@@ -59,7 +59,17 @@ describe('Day 05', () => {
       const row = line.split(': ')[1];
       return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
     }).join('\n');
-    assert.equal(part1(buttonSequences), sum);
+    assert.equal(part1_replaySequences(buttonSequences), sum);
+  });
+
+  // Part 1 solve testing. In our example, we will check that the part1 function correctly sums all unique clock values reached by pressing any three buttons in sequence.
+  it('solves Part 1 example: validate the part1 solution against the example buttons', () => {
+    const example: string[] = parseLines(readExample(5, 1));
+    const buttonSequences = example.map(line => {
+      const row = line.split(': ')[1];
+      return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
+    }).join('\n');
+    assert.equal(part1(buttonSequences), example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); // 4268
   });
 
   // Part 2 unlocks after Part 1. Reads example2.txt if present, otherwise example1.txt.
