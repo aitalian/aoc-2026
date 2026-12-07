@@ -3,16 +3,18 @@ import { parseLines } from '../../parser.ts';
 // Possibly over-engineering the Clock to handle various button presses and sequences
 export class Clock {
   private value: number = 0;
+  readonly maxValue: number = Infinity; // make the clock size (microwave screen) configurable
 
-  // Resets the clock to 0 (or set value, max 4 digits)
+  // Resets the clock to 0
   reset(value: number = 0) {
-    if (value <= 9999) {
+    if (value <= this.maxValue) {
       return this.value = value;
     }
     throw new Error(`Value exceeds maximum allowed: ${value}`);
   }
 
-  constructor() {
+  constructor(maxValue: number = Infinity) {
+    this.maxValue = maxValue;
     this.reset();
   }
 
@@ -24,17 +26,26 @@ export class Clock {
 
   // Translate button presses
   press(button: string, ...args: Array<number | string>) {
+    // Keep track of the previous value before pressing the button
+    const beforeValue = this.value;
+
     // Use tests here since we are pattern matching vs. exact strings
     switch (true) {
       // A is not actually a button, A represents a number input from 0-9.
-      case /^[0-9]$/.test(button): return this.pressA(parseInt(button)); // single digit number
-      case /^\*[0-9]*$/.test(button): return this.pressMul(parseInt(button.slice(1))); // literal asterisk for multiplication
-      case /^\/[0-9]*$/.test(button): return this.pressDiv(parseInt(button.slice(1))); // literal slash for division
-      case /^([0-9].*)\-\>([0-9].*)$/.test(button): return this.pressSub(...button.split('->').map(Number)); // literal arrow for substitution (->); takes two args for left and right
-      case /^oct$/.test(button): return this.pressOct();
-      case /^bksp$/.test(button): return this.pressBksp();
+      case /^[0-9]$/.test(button): this.pressA(parseInt(button)); break; // single digit number
+      case /^\*[0-9]*$/.test(button): this.pressMul(parseInt(button.slice(1))); break; // literal asterisk for multiplication
+      case /^\/[0-9]*$/.test(button): this.pressDiv(parseInt(button.slice(1))); break; // literal slash for division
+      case /^([0-9].*)\-\>([0-9].*)$/.test(button): this.pressSub(...button.split('->').map(Number)); break; // literal arrow for substitution (->); takes two args for left and right
+      case /^oct$/.test(button): this.pressOct(); break;
+      case /^bksp$/.test(button): this.pressBksp(); break;
       default: throw new Error(`Unknown button: ${button}`);
     }
+
+    if (this.value > this.maxValue) {
+      this.value = beforeValue; // revert to previous value if maxValue exceeded
+    }
+
+    return this.value; // return the current value after pressing the button
   }
 
   // Press a number button (A)
