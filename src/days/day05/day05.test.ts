@@ -60,10 +60,6 @@ describe('Day 05', () => {
     // be sure to not send the expected values column to part1, only the button sequences
     // do not split up the "(no buttons pushed)" presses
     // separate each button press by a space
-    const buttonSequences = example.map(line => {
-      const row = line.split(': ')[1];
-      return row == "(no buttons pushed)" || row == "(no puttons pressed)" ? "" : row;
-    }).join('\n');
     assert.equal(part1_replaySequences(buttonSequences), sum);
   });
 
