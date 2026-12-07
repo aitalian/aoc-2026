@@ -72,6 +72,12 @@ describe('Day 05', () => {
     assert.equal(part1(buttonSequences), example.reduce((acc, line) => acc + parseInt(line.split(': ')[0]), 0)); // 4268
   });
 
+  it('solves Part 2 screen cap: a press that overflows does not count', () => {
+    const clock = new Clock(9999);
+    clock.reset(9999);
+    assert.equal(clock.press('*9'), 9999);
+  });
+
   // Part 2 unlocks after Part 1. Reads example2.txt if present, otherwise example1.txt.
   // Change it.todo to it once it's unlocked.
   it.todo('solves Part 2 example', () => {
